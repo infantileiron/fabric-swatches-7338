@@ -1,0 +1,9 @@
+{
+  "command": "claim-cut",
+  "payload": {
+    "id": "FS-17",
+    "length_cm": 95,
+    "width_cm": 120
+  },
+  "expected_generation": 1
+}
