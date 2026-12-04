@@ -7,7 +7,7 @@
 |---|---|---|
 | GET | /healthz | 运行时版本、SQLite 日志模式和当前发布 |
 | GET | /v1/profile | 项目场景、查询样例和操作名称 |
-| POST | /v1/search | query 对象和可选 observe 布尔值，记录曝光后返回 impression_id |
+| POST | /v1/search | query 对象和可选 observe 布尔值，记录曝光后返回 impression_id；query 可为裁片查询或 `pieces` 整套订单 |
 | POST | /v1/feedback | impression_id、item_id、event |
 | GET | /v1/deltas | after、ceiling、limit，游标页只含变更元数据 |
 | GET | /v1/releases | 版本、策略摘要和草稿状态 |
@@ -16,7 +16,7 @@
 | POST | /v1/stage | policy 对象 |
 | POST | /v1/publish | revision、expected_generation、可选校验字段 |
 | POST | /v1/rollback | expected_generation、target_generation |
-| POST | /v1/operate | command、payload、expected_generation |
+| POST | /v1/operate | command、payload、expected_generation；`confirm-order` 整单扣减 |
 | GET | /v1/audit | after |
 | GET | /v1/measurements | generation |
 

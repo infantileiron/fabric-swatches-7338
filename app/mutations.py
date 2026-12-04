@@ -54,10 +54,10 @@ def operate(db, actor, command, payload, expected):
             actor.require("publish")
     if events or revision != current["revision"]:
         # Validate supported query shapes before atomic mutation publication.
-        from app.domain.contracts import DEMOS
+        from app.domain.contracts import DEMOS, ORDER_DEMOS
         updated = [row[2] for row in rows_at_head(db)]
         policy = get(db, revision)
-        for query, _ in DEMOS:
+        for query, _ in list(DEMOS) + list(ORDER_DEMOS):
             execute(query, updated, policy, context_for(actor, current, query))
         current = publish(db, revision, expected, actor.name)
     response = object_value(result.get("response", {}), "operation response")

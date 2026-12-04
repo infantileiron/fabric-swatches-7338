@@ -1,0 +1,7 @@
+{
+  "pieces": [
+    {"piece_id": "sleeve", "source_id": "FS-11", "length_cm": 40, "width_cm": 40},
+    {"piece_id": "front", "source_id": "FS-11", "length_cm": 70, "width_cm": 40},
+    {"piece_id": "cuff", "source_id": "FS-11", "length_cm": 30, "width_cm": 30}
+  ]
+}

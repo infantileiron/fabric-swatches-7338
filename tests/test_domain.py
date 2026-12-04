@@ -38,6 +38,6 @@ class SwatchTests(unittest.TestCase):
         self.assertTrue(all(row["length_cm"] == 105 for row in updated["changes"]))
 
     def test_fiber_composition_validation(self):
-        query = dict(DEMOS[-1][0], fiber={"cotton": 40})
+        query = dict(DEMOS[3][0], fiber={"cotton": 40})
         with self.assertRaisesRegex(ValueError, "100"):
             evaluate(query, RECORDS, POLICY, {})

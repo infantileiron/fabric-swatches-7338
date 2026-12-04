@@ -1,6 +1,6 @@
 from collections import Counter
 
-from .materials import bounded, dimensions, distances, sample
+from .materials import acceptable, dimensions, distances, sample, score, weights
 
 
 def live(records):
@@ -27,10 +27,7 @@ def _need(query, records):
 
 def _rank(reference, rows, length, width, policy):
     ranked, rejected = [], Counter()
-    weights = {key: bounded(policy["weights"].get(key), 0, 20, key)
-               for key in ("color", "fiber", "gsm", "texture")}
-    if not any(weights.values()):
-        raise ValueError("至少需要一个非零相似度权重")
+    ratio = weights(policy)
     for row in rows:
         if reference.get("roll") == row["roll"]:
             rejected["source_roll"] += 1
@@ -39,16 +36,16 @@ def _rank(reference, rows, length, width, policy):
             rejected["insufficient_dimensions"] += 1
             continue
         gaps = distances(reference, row)
-        if gaps["color"] > policy["max_color_delta"] or gaps["fiber"] > policy["max_fiber_gap"]:
+        if not acceptable(gaps, policy):
             rejected["incompatible"] += 1
             continue
-        score = (weights["color"] * gaps["color"] / 10 + weights["fiber"] * gaps["fiber"]
-                 + weights["gsm"] * gaps["gsm"] / 100 + weights["texture"] * gaps["texture"])
-        ranked.append((score, row, gaps))
+        ranked.append((score(gaps, ratio), row, gaps))
     return sorted(ranked, key=lambda item: (item[0], -item[1]["length_cm"], item[1]["id"])), rejected
 
 
 def evaluate(query, records, policy, context):
+    if "pieces" in query:
+        return plan_order(query, records, policy, context)
     available = live(records)
     reference, length, width, limit = _need(query, available)
     ranked, exclusions = _rank(reference, available.values(), length, width, policy)
@@ -56,14 +53,34 @@ def evaluate(query, records, policy, context):
     cap = policy["per_roll"]
     if type(cap) is not int or not 1 <= cap <= 5:
         raise ValueError("每卷展示上限须为 1 至 5")
-    for score, row, gaps in ranked:
+    for value, row, gaps in ranked:
         roll = row["roll"]
         if seen[roll] >= cap:
             exclusions["duplicate_roll"] += 1
             continue
         seen[roll] += 1
         items.append({"id": row["id"], "roll": roll, "title": row["title"],
-                      "distance": round(score, 6), "differences": {key: round(gap, 5) for key, gap in gaps.items()},
+                      "distance": round(value, 6), "differences": {key: round(gap, 5) for key, gap in gaps.items()},
                       "length_cm": row["length_cm"], "width_cm": row["width_cm"]})
     return {"items": items[:limit], "metadata": {"excluded": dict(sorted(exclusions.items())),
                                                 "matching_swatches": len(items)}}
+
+
+def plan_order(query, records, policy, context):
+    """Match a whole-costume order.
+
+    Pieces are cut jointly: one roll's swatch cards share the same remainder, so
+    the plan is the feasible set of placements with the highest total
+    similarity.  This only reads stock; no length is held or deducted.
+    """
+    from .orders import apply_assignments, describe, infeasible, parse_pieces, plan_pieces
+
+    if set(query) - {"pieces", "assignments"}:
+        raise ValueError("整套查询字段不受支持")
+    available = live(records)
+    parsed = parse_pieces(query.get("pieces"), available)
+    apply_assignments(parsed, query.get("assignments"), available)
+    solution, exclusions, unplannable = plan_pieces(parsed, list(available.values()), policy)
+    if solution is None:
+        return infeasible(parsed, exclusions, unplannable)
+    return describe(parsed, solution)

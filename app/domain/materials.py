@@ -45,3 +45,20 @@ def distances(source, target):
         "gsm": abs(source["gsm"] - target["gsm"]),
         "texture": int(source["texture"] != target["texture"]),
     }
+
+
+def weights(policy):
+    values = {key: bounded(policy["weights"].get(key), 0, 20, key)
+              for key in ("color", "fiber", "gsm", "texture")}
+    if not any(values.values()):
+        raise ValueError("至少需要一个非零相似度权重")
+    return values
+
+
+def acceptable(gaps, policy):
+    return gaps["color"] <= policy["max_color_delta"] and gaps["fiber"] <= policy["max_fiber_gap"]
+
+
+def score(gaps, weight):
+    return (weight["color"] * gaps["color"] / 10 + weight["fiber"] * gaps["fiber"]
+            + weight["gsm"] * gaps["gsm"] / 100 + weight["texture"] * gaps["texture"])

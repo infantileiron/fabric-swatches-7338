@@ -9,6 +9,7 @@ PROFILE = {
         "10:05 查看色差与纤维差，不够裁片的样卷不进入候选",
         "10:10 用同卷曝光上限压去重复样卡",
         "10:20 录入局部污染下调可用长度",
+        "10:25 整套补片联合配样：同卷共用余量，取总相似度最高且裁得齐的方案",
         "10:30 确认实领扣减并观察替代排名更新",
     ],
 }
@@ -36,7 +37,18 @@ DEMOS = [
     ({"lab": [29, 2, -19], "fiber": {"polyester": 100}, "gsm": 170,
       "texture": "plain", "length_cm": 75, "width_cm": 120}, "FS-26"),
 ]
+ORDER = {"pieces": [
+    {"piece_id": "sleeve", "source_id": "FS-11", "length_cm": 40, "width_cm": 40},
+    {"piece_id": "front", "source_id": "FS-11", "length_cm": 70, "width_cm": 40},
+    {"piece_id": "cuff", "source_id": "FS-11", "length_cm": 30, "width_cm": 30},
+]}
+ORDER_ASSIGNMENTS = {"sleeve": "FS-17", "front": "FS-17", "cuff": "FS-29"}
+WHOLE = {"pieces": [{"piece_id": "whole", "source_id": "FS-11", "length_cm": 390,
+                     "width_cm": 120}]}
+ORDER_DEMOS = [({"pieces": ORDER["pieces"]}, "FS-29"), (WHOLE, None)]
+DEMOS = DEMOS + ORDER_DEMOS
 COMMANDS = {
     "set-roll-length": "同步检查后的整卷可用长度至各样卡",
     "claim-cut": "凭样卡领取裁片所需长度，原子扣减整卷可用量",
+    "confirm-order": "整套补片复核：按原配样优先重排并整单扣减",
 }

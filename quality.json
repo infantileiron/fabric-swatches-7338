@@ -97,6 +97,27 @@
       ]
     },
     {
+      "name": "整套订单配样与整单扣减",
+      "paths": [
+        "app/domain/orders.py"
+      ],
+      "tests": [
+        "tests/test_orders.py::OrderTests.test_planning_finds_the_cheapest_cuttable_set",
+        "tests/test_orders.py::OrderTests.test_same_roll_cards_share_one_remaining_length",
+        "tests/test_orders.py::OrderTests.test_unplannable_uses_no_material",
+        "tests/test_orders.py::OrderTests.test_search_does_not_deduct",
+        "tests/test_orders.py::ConfirmTests.test_confirmation_keeps_original_swatches_and_deducts_the_rolls",
+        "tests/test_orders.py::ConfirmTests.test_recount_keeps_remaining_originals_before_similarity",
+        "tests/test_orders.py::ConfirmTests.test_whole_order_refused_deducts_nothing",
+        "tests/test_orders.py::ConfirmTests.test_two_orders_cannot_overdraw_the_same_roll",
+        "tests/test_orders.py::ConfirmTests.test_retry_after_lost_reply_returns_the_same_deduction",
+        "tests/test_orders.py::ConfirmTests.test_other_groups_still_claim_unrelated_rolls",
+        "tests/test_orders.py::ConfirmTests.test_another_claim_on_the_original_roll_keeps_the_other_originals",
+        "tests/test_orders.py::ValidationTests.test_rejects_unknown_fields_and_bad_assignments",
+        "tests/test_orders.py::ValidationTests.test_duplicate_allocated_swatch_is_allowed_and_unknown_swatch_rejected"
+      ]
+    },
+    {
       "name": "领域检索与履约",
       "paths": [
         "app/service.py",
@@ -141,6 +162,22 @@
     {
       "risk": "未曝光条目或其他账号注入成效信号",
       "test": "tests/test_feedback.py::FeedbackAndRetryTests.test_feedback_rejects_cross_actor_and_nonexposed_item"
+    },
+    {
+      "risk": "整套订单按单卡分别扣减导致同卷超领",
+      "test": "tests/test_orders.py::OrderTests.test_same_roll_cards_share_one_remaining_length"
+    },
+    {
+      "risk": "盘点减量或别组已领后整单扣走了部分料",
+      "test": "tests/test_orders.py::ConfirmTests.test_whole_order_refused_deducts_nothing"
+    },
+    {
+      "risk": "两单同时确认绕过同一布卷余量",
+      "test": "tests/test_orders.py::ConfirmTests.test_two_orders_cannot_overdraw_the_same_roll"
+    },
+    {
+      "risk": "整套确认超时重试重复扣料",
+      "test": "tests/test_orders.py::ConfirmTests.test_retry_after_lost_reply_returns_the_same_deduction"
     },
     {
       "risk": "并行重试会重复提交同一个业务变化",
